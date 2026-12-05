@@ -68,6 +68,10 @@ if find "$a/lib" -maxdepth 2 -name anduril | grep -q .; then fail "the archive c
 # Every requirement of every distribution, for this Python, is in its lib/.
 py="$(/usr/bin/python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
 /usr/bin/python3 -I "$here/requires_check.py" "$a/lib/$py" || fail "a declared requirement is missing from lib/$py"
+# Every top-level module in this Python's lib/ imports with this Python, the native ones
+# (zenoh, zmq, cbor2) included, which the command imports only once it runs.
+(cd / && "${nonet[@]}" env -i PATH=/usr/bin:/bin /usr/bin/python3 -I "$here/imports_check.py" "$a/lib/$py") \
+  || fail "a module in lib/$py does not import with Python $py"
 # A stand-in SDK configuration: validated by the SDK, used for no connection.
 (cd / && "${nonet[@]}" env -i PATH=/usr/bin:/bin ECN_AUTH=bearer ECN_BEARER_TOKEN=smoke-test \
   ECN_MQTT_USERNAME=smoke-test ECN_HOST=broker.example.org ECN_INTEGRATION_NAME=smoke-test \

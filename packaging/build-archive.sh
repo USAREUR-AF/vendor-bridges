@@ -35,7 +35,8 @@ grep -qx "$bridge" "$root/packaging/redistributable.txt" || { echo "build-archiv
 
 py=python3
 version="$("$py" -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["project"]["version"])' "$root/vendors/$bridge/pyproject.toml")"
-pythons="$(grep -Ev '^(#|$)' "$root/packaging/pythons.txt")"
+pythons="$(grep -Ev '^(#|$)' "$root/packaging/pythons.txt" || true)"
+[ -n "$pythons" ] || { echo "build-archive: packaging/pythons.txt names no Python" >&2; exit 2; }
 printf '%s\n' "$pythons" | grep -Eqvx '3\.[0-9]+' && { echo "build-archive: packaging/pythons.txt holds a line that is not a Python X.Y" >&2; exit 2; }
 case "$(uname -m)" in
   x86_64) arch=amd64 ;;
@@ -64,7 +65,7 @@ mkdir -p "$stage/lib" "$stage/bin" "$stage/share" "$stage/systemd" "$stage/licen
 # The wheels a host of that release can load: CPython X.Y, its stable ABI or none, and a
 # manylinux glibc no newer than Ubuntu 24.04's (2.39), the oldest release supported.
 platforms=()
-for g in $(seq 17 39); do platforms+=(--platform "manylinux_2_${g}_$(uname -m)"); done
+for g in $(seq 39 -1 17); do platforms+=(--platform "manylinux_2_${g}_$(uname -m)"); done
 platforms+=(--platform "manylinux2014_$(uname -m)")
 for v in $pythons; do
   target=(--target "$stage/lib/$v" --no-compile --no-deps --only-binary :all: --implementation cp

@@ -18,7 +18,9 @@ case "$release" in
 esac
 [ -f "$archive" ] || { echo "other-python-test: no archive $archive" >&2; exit 2; }
 dir="$(cd "$(dirname "$archive")" && pwd)"
-docker run --rm \
+# CI=1 and CAP_SYS_ADMIN: smoke-test makes its network namespace with unshare, and fails
+# rather than run the check with the network.
+docker run --rm --cap-add SYS_ADMIN -e CI=1 \
   -v "$here:/packaging:ro" -v "$dir:/dist:ro" \
   "ubuntu:$release" bash -euc '
     apt-get update -qq >/dev/null
