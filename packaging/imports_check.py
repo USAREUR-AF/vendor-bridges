@@ -32,7 +32,7 @@ bad = []
 for name in sorted(names):
     try:
         importlib.import_module(name)
-    except Exception as e:  # noqa: BLE001 - every failure is reported, none is skipped
+    except Exception as e:  # every failure is reported, none is skipped
         bad.append(f"{name}: {type(e).__name__}: {e}")
 if bad:
     print("imports_check: these do not import:\n  " + "\n  ".join(bad), file=sys.stderr)
