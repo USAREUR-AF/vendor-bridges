@@ -4,6 +4,17 @@ Each released bridge version has a section `## <bridge> <version>`. The release 
 (`.github/workflows/bridge-release.yml`) publishes that section as the release's notes and refuses a tag whose bridge
 and version have none. How a release is cut, checked and installed: [RELEASING.md](RELEASING.md).
 
+## picogrid-ecn 0.1.1
+
+The archive runs on Ubuntu 26.04 as well as 24.04, with each release's own `python3` (3.14 and 3.12). The bridge, the
+shared core and every dependency are the same versions as 0.1.0.
+
+- The archive carries one `lib/<X.Y>/` for each Python in `packaging/pythons.txt`, with that CPython's native wheels;
+  `PYTHON` names them. The command loads the one for the `python3` it runs with; it and `install.sh` refuse a Python
+  the archive has none for.
+- Each wheel's own SBOM is kept per Python, in `licenses/<distribution>/sboms-<X.Y>/`.
+- Every archive is checked with Ubuntu 26.04's `python3` before release (`packaging/other-python-test.sh`).
+
 ## picogrid-ecn 0.1.0
 
 The first release: the Picogrid ECN bridge with the shared core 0.1.0, as one archive per architecture for Ubuntu

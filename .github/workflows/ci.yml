@@ -68,7 +68,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: build every redistributable bridge's archive with Ubuntu 24.04's python3, and check it
+      - name: build every redistributable bridge's archive with Ubuntu 24.04's python3, and check it there and on Ubuntu 26.04
         run: |
           test "$(command -v python3)" = /usr/bin/python3
           sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
@@ -77,6 +77,7 @@ jobs:
             [ -n "$bridge" ] || continue
             bash packaging/build-archive.sh "$bridge" dist
             bash packaging/smoke-test.sh dist/vendor-bridges-"$bridge"_*_linux_amd64.tar.gz --install
+            bash packaging/other-python-test.sh dist/vendor-bridges-"$bridge"_*_linux_amd64.tar.gz 26.04
           done
 
   package:

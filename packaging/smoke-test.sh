@@ -10,7 +10,8 @@
 # the bridge and its SDK (`check` on a configuration naming the bridge, with a stand-in SDK
 # configuration that connects to nothing); licences/THIRD_PARTY.txt must name every
 # distribution in lib/; install.sh --root must lay out /opt and /etc as INSTALL.md says.
-# Every requirement each distribution in lib/ declares for this Python is in lib/, and no SDK
+# lib/ holds one directory for each Python the archive names (PYTHON); every requirement each
+# distribution in this Python's lib/ declares for this Python is in that lib/, and no SDK
 # that may not be redistributed is. --install also unpacks it as root and runs install.sh on
 # this machine (CI): a tree a user owns is refused; the unit is loaded, enabled and not
 # started; /etc/vendor-bridges is root's and the service group's; a second run changes nothing.
@@ -60,16 +61,24 @@ if [ "${#nonet[@]}" -gt 0 ]; then
     && fail "the namespace for the check reaches the network"
 fi
 (cd / && "${nonet[@]}" env -i PATH=/usr/bin:/bin "$a/bin/open-entity-gateway" --help >/dev/null) || fail "the command does not run"
-[ ! -e "$a/lib/anduril" ] || fail "the archive carries an SDK that may not be redistributed"
-# Every requirement of every distribution, for this Python, is in lib/.
-/usr/bin/python3 -I "$here/requires_check.py" "$a/lib" || fail "a declared requirement is missing from lib/"
+# One lib/<X.Y> for each Python the archive names, and nothing else in lib/.
+[ "$(find "$a/lib" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort)" = "$(sort "$a/PYTHON")" ] \
+  || fail "lib/ holds $(find "$a/lib" -mindepth 1 -maxdepth 1 -printf '%f ')but the archive names Python $(tr '\n' ' ' < "$a/PYTHON")"
+if find "$a/lib" -maxdepth 2 -name anduril | grep -q .; then fail "the archive carries an SDK that may not be redistributed"; fi
+# Every requirement of every distribution, for this Python, is in its lib/.
+py="$(/usr/bin/python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
+/usr/bin/python3 -I "$here/requires_check.py" "$a/lib/$py" || fail "a declared requirement is missing from lib/$py"
+# Every top-level module in this Python's lib/ imports with this Python, the native ones
+# (zenoh, zmq, cbor2) included, which the command imports only once it runs.
+(cd / && "${nonet[@]}" env -i PATH=/usr/bin:/bin /usr/bin/python3 -I "$here/imports_check.py" "$a/lib/$py") \
+  || fail "a module in lib/$py does not import with Python $py"
 # A stand-in SDK configuration: validated by the SDK, used for no connection.
 (cd / && "${nonet[@]}" env -i PATH=/usr/bin:/bin ECN_AUTH=bearer ECN_BEARER_TOKEN=smoke-test \
   ECN_MQTT_USERNAME=smoke-test ECN_HOST=broker.example.org ECN_INTEGRATION_NAME=smoke-test \
   "$a/bin/open-entity-gateway" check --config "$work/check.yml") | tee "$work/check.out"
 grep -qx "destination smoke: $bridge" "$work/check.out" || fail "check did not load the $bridge destination"
 
-for info in "$a"/lib/*.dist-info; do
+for info in "$a"/lib/*/*.dist-info; do
   n="$(sed -n 's/^Name: //p' "$info/METADATA" | head -1)"
   grep -q "^$n " "$a/licenses/THIRD_PARTY.txt" || fail "licenses/THIRD_PARTY.txt does not name $n"
 done

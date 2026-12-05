@@ -1,8 +1,8 @@
 # Install a vendor bridge from its release archive
 
 The archive `vendor-bridges-<bridge>_<version>_linux_<arch>.tar.gz` holds one bridge, the shared core (with its
-open-standard senders) and every dependency, for Ubuntu 24.04's `/usr/bin/python3` (the version in `PYTHON`) on one
-architecture. The host needs no network and no `pip`. Check the release before you unpack it (RELEASING.md in the
+open-standard senders) and every dependency, for each Python named in `PYTHON` (one `lib/<X.Y>/` each: the
+`/usr/bin/python3` of each Ubuntu release the archive supports), on one architecture. The host needs no network and no `pip`. Check the release before you unpack it (RELEASING.md in the
 source repository).
 
 ## Install
