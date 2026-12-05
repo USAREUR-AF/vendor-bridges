@@ -2,9 +2,10 @@
 #
 # A tag `<bridge>-v<version>` (the bridge a directory under vendors/ listed in
 # packaging/redistributable.txt, the version its pyproject.toml's) builds the bridge's
-# archive for amd64 and arm64 on Ubuntu 24.04 with the system python3
-# (packaging/build-archive.sh), checks each on its own architecture with no network
-# (packaging/smoke-test.sh, which also installs it as root and checks the unit loads),
+# archive for amd64 and arm64 on Ubuntu 24.04, with a lib/ for each Python of
+# packaging/pythons.txt (packaging/build-archive.sh), checks each on its own architecture
+# with no network (packaging/smoke-test.sh, which also installs it as root and checks the
+# unit loads) and with Ubuntu 26.04's python3 (packaging/other-python-test.sh),
 # writes SHA256SUMS, signs it keylessly with cosign (the signature names this
 # workflow and the tag; no long-lived key), checks the signature as an installer will,
 # and attaches the files to a GitHub Release of that tag:
@@ -93,6 +94,11 @@ jobs:
           BRIDGE: ${{ needs.version.outputs.bridge }}
           V: ${{ needs.version.outputs.version }}
         run: bash packaging/smoke-test.sh "dist/vendor-bridges-${BRIDGE}_${V}_linux_${{ matrix.arch }}.tar.gz" --install
+      - name: it runs and loads its bridge and SDK on Ubuntu 26.04's python3 too
+        env:
+          BRIDGE: ${{ needs.version.outputs.bridge }}
+          V: ${{ needs.version.outputs.version }}
+        run: bash packaging/other-python-test.sh "dist/vendor-bridges-${BRIDGE}_${V}_linux_${{ matrix.arch }}.tar.gz" 26.04
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: archive-${{ matrix.arch }}
@@ -193,5 +199,5 @@ jobs:
         run: |
           awk -v h="## $BRIDGE $V" '$0 == h { on = 1; next } on && /^## / { exit } on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           [ -s "$RUNNER_TEMP/notes.md" ] || { echo "CHANGELOG.md has no section '## $BRIDGE $V'" >&2; exit 1; }
-          printf '\nThe %s bridge %s for Ubuntu 24.04 (amd64, arm64; its system python3), with the shared core and every dependency: no network is needed where it is installed. SHA256SUMS is signed with cosign (keyless): SHA256SUMS.sigstore.json. Check, install and configure: RELEASING.md and the archive'"'"'s INSTALL.md.\n' "$BRIDGE" "$V" >> "$RUNNER_TEMP/notes.md"
+          printf '\nThe %s bridge %s for Ubuntu 24.04 and 26.04 (amd64, arm64; their system python3), with the shared core and every dependency: no network is needed where it is installed. SHA256SUMS is signed with cosign (keyless): SHA256SUMS.sigstore.json. Check, install and configure: RELEASING.md and the archive'"'"'s INSTALL.md.\n' "$BRIDGE" "$V" >> "$RUNNER_TEMP/notes.md"
           gh release create "$TAG" dist/* --verify-tag --title "$BRIDGE bridge $V" --notes-file "$RUNNER_TEMP/notes.md"

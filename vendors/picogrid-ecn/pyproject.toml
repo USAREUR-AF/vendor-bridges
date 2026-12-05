@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "open-entity-gateway-picogrid-ecn"
-version = "0.1.0"
+version = "0.1.1"
 description = "Optional open-entity-gateway adapter that publishes tracks as entities to a Picogrid Expeditionary C2 Node through Picogrid's ECN SDK."
 readme = "README.md"
 license = "Apache-2.0"

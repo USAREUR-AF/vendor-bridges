@@ -1,0 +1,4 @@
+# The Pythons a release archive carries a lib/ for: each supported Ubuntu release's own
+# /usr/bin/python3, one X.Y a line (packaging/build-archive.sh).
+3.12
+3.14

@@ -36,7 +36,7 @@ alphabetically; their presence is not a preference, and bridges for other vendor
 
 ## Run a bridge
 
-From a release: the Picogrid ECN bridge is released as one archive per architecture for Ubuntu 24.04, with every
+From a release: the Picogrid ECN bridge is released as one archive per architecture for Ubuntu 24.04 and 26.04, with every
 dependency and its SDK, a service unit and an installer, signed; nothing needs the network where it is installed
 ([RELEASING.md](RELEASING.md)). The Lattice bridge is installed from a checkout, as below.
 

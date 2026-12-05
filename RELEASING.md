@@ -13,21 +13,23 @@ archive; its users install it and its SDK by hand from a checkout, after accepti
 
 | File | What it is |
 |---|---|
-| `vendor-bridges-<bridge>_<version>_linux_amd64.tar.gz` | the bridge, the shared core and every dependency for Ubuntu 24.04's `/usr/bin/python3` on x86-64, with its command, service unit, installer, licences and `INSTALL.md` |
+| `vendor-bridges-<bridge>_<version>_linux_amd64.tar.gz` | the bridge, the shared core and every dependency for the `/usr/bin/python3` of Ubuntu 24.04 and 26.04 on x86-64, with its command, service unit, installer, licences and `INSTALL.md` |
 | `vendor-bridges-<bridge>_<version>_linux_arm64.tar.gz` | the same for arm64 |
 | `SHA256SUMS` | the SHA-256 of both archives |
 | `SHA256SUMS.sigstore.json` | the keyless signature of `SHA256SUMS`: a Sigstore bundle v0.3, one `hashedrekord` entry in the public Rekor log, its certificate naming this workflow at the tag |
 
 `packaging/build-archive.sh` builds an archive from the hash-locked requirements files (`requirements/runtime.txt` and
 the bridge's `requirements.txt`, wheels only) and the core and bridge built from the commit, with the SAPIENT
-bindings. The archive's native wheels are for the Python it was built with; its command refuses another. A build of
-one commit gives the same bytes.
+bindings. Native wheels are built for one CPython each, so the archive carries one `lib/<X.Y>/` for each Python in
+`packaging/pythons.txt` (each supported Ubuntu release's own), and its command refuses a Python it has none for. A
+build of one commit gives the same bytes.
 
 Before it publishes, the workflow checks that the tagged commit is on `main`; that the tag names a listed bridge and
 its `pyproject.toml` version, and `CHANGELOG.md` has its `## <bridge> <version>` section; that each archive, on Ubuntu
 24.04 of its own architecture, runs with an empty environment, loads its bridge and SDK (`check`, connecting to
 nothing), names every distribution it carries in `licenses/THIRD_PARTY.txt`, and installs as root with its unit loaded
-and not started (`packaging/smoke-test.sh --install`); that the signature verifies for this workflow at the tag; and
+and not started (`packaging/smoke-test.sh --install`); that it also runs and loads its bridge and SDK with Ubuntu 26.04's
+`python3` (`packaging/other-python-test.sh`, in a container); that the signature verifies for this workflow at the tag; and
 that the bundle has the shape goatbuilder reads. It signs with the Sigstore signing config pinned in
 `packaging/release/signing-config.json` (Fulcio and the Rekor v1 log) and cosign 3.1.4; a change to either is a pull
 request here.

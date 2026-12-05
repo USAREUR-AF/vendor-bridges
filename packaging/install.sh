@@ -37,7 +37,7 @@ done
 die() { echo "install.sh: $*; nothing was installed" >&2; exit 1; }
 bridge="$(cat "$here/BRIDGE")"
 version="$(cat "$here/VERSION")"
-want_py="$(cat "$here/PYTHON")"
+carried_py="$(tr '\n' ' ' < "$here/PYTHON" | sed 's/ *$//')"
 printf '%s\n' "$bridge" | grep -Eqx '[a-z0-9]+(-[a-z0-9]+)*' || die "the archive names no valid bridge"
 printf '%s\n' "$version" | grep -Eqx '[0-9]+(\.[0-9]+)*([+-][0-9A-Za-z.]+)?' || die "the archive names no valid version"
 
@@ -45,7 +45,10 @@ if [ "$root" = / ]; then
   [ "$(id -u)" = 0 ] || die "run it as root (sudo)"
   have_py="$(/usr/bin/python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])' 2>/dev/null)" \
     || die "/usr/bin/python3 is missing"
-  [ "$have_py" = "$want_py" ] || die "the archive is built for Python $want_py and /usr/bin/python3 is $have_py"
+  case " $carried_py " in
+    *" $have_py "*) [ -d "$here/lib/$have_py" ] || die "the archive names Python $have_py but carries no lib/$have_py" ;;
+    *) die "the archive is built for Python $carried_py and /usr/bin/python3 is $have_py" ;;
+  esac
   case "$(uname -m)" in x86_64) arch=amd64 ;; aarch64) arch=arm64 ;; *) arch="$(uname -m)" ;; esac
   case "$(basename "$here")" in *"_linux_$arch") ;; *) die "this archive is not for $arch" ;; esac
   # The unpacked tree and the directory above it: root's, and writable by root alone.
