@@ -3,6 +3,10 @@
 **Bridges between the goat fabric and vendor systems.** Each bridge is its own package that speaks one vendor's software
 kit: Anduril Lattice and Picogrid ECN today, and the next vendor's tomorrow.
 
+The repository is `USAREUR-AF/vendor-bridges`. The [Python package and command](pyproject.toml)
+are both named `open-entity-gateway`. To try it without a vendor account,
+[check the local example](#check-the-local-example).
+
 Systems that speak an open standard (TAK servers over Cursor on Target, SAPIENT controllers, ASTERIX consumers) are reached
 through [goat-transformers](https://github.com/USAREUR-AF/goat-transformers), not through this repository. The scope is set
 by goatcore [ADR 1255](https://github.com/USAREUR-AF/goatcore/blob/main/docs/adr/1255-vendor-systems-connect-through-one-vendor-bridges-repository-and-open-standards-go-through-goat-transformers.md) (accepted).
@@ -40,20 +44,41 @@ From a release: the Picogrid ECN bridge is released as one archive per architect
 dependency and its SDK, a service unit and an installer, signed; nothing needs the network where it is installed
 ([RELEASING.md](RELEASING.md)). The Lattice bridge is installed from a checkout, as below.
 
-From a checkout: Python 3.11 or later.
+### Check the local example
+
+Start in the repository root with Python 3.11 or later and venv support.
+Install the core and the Picogrid ECN package, then validate the local example.
 
 ```bash
-python -m venv .venv && . .venv/bin/activate
+python3 -m venv .venv
+. .venv/bin/activate
 pip install --require-hashes -r requirements/runtime.txt
-pip install --no-deps -e . -e vendors/picogrid-ecn     # or vendors/lattice; then install that vendor's SDK
-open-entity-gateway check --config gateway.yml
-open-entity-gateway zenoh --config gateway.yml --zenoh-config fabric.json5 --key 'sensors/*/tracks'
+pip install --no-deps -e . -e vendors/picogrid-ecn
+open-entity-gateway check --config examples/check.yml
 ```
 
-A configuration names each destination; there is no default ([examples/gateway.yml](examples/gateway.yml)). The `zenoh`
-command subscribes only to the key expressions given with `--key` and refuses a key made only of wildcards. Each bridge's
-options: [docs/adapters/lattice.md](docs/adapters/lattice.md), [docs/adapters/picogrid-ecn.md](docs/adapters/picogrid-ecn.md).
-Mapping files: [docs/mapping.md](docs/mapping.md).
+The check lists mappings and the `loopback` destination. It sends no data and
+needs no vendor SDK, certificates or running fabric.
+
+### Connect to a fabric
+
+Choose the [Picogrid ECN](docs/adapters/picogrid-ecn.md) or
+[Lattice](docs/adapters/lattice.md) setup for your destination. For Lattice,
+substitute `vendors/lattice` in the install command above. Follow the adapter
+guide for any SDK or access requirements.
+
+Prepare your own gateway and Zenoh configuration files. The addresses in
+[examples/gateway.yml](examples/gateway.yml) are examples. Even `check` needs
+the TLS files that configuration names. Set `GATEWAY_CONFIG` and `ZENOH_CONFIG`
+to the paths of your files. Start the subscription only after the check succeeds.
+
+```bash
+open-entity-gateway check --config "$GATEWAY_CONFIG" &&
+  open-entity-gateway zenoh --config "$GATEWAY_CONFIG" --zenoh-config "$ZENOH_CONFIG" --key 'sensors/*/tracks'
+```
+
+Each configuration must name its destinations. The `zenoh`
+command subscribes only to the key expressions given with `--key` and refuses a key made only of wildcards. See [Mapping files](docs/mapping.md) for the input format.
 
 ## Tests
 

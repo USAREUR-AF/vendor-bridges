@@ -1,0 +1,9 @@
+# Local configuration check only. No listener or TLS files are required.
+mappings:
+  - ../mappings
+
+destinations:
+  - name: loopback
+    adapter: cot
+    transport: udp
+    address: "127.0.0.1:6969"
