@@ -46,11 +46,13 @@ dependency and its SDK, a service unit and an installer, signed; nothing needs t
 
 ### Check the local example
 
-Start in the repository root with Python 3.11 or later and venv support.
+Start in the repository root with Python 3.11 through 3.14 and venv support.
+The [Picogrid ECN package](vendors/picogrid-ecn/pyproject.toml) requires
+Python below 3.15. The commands below use Python 3.12.
 Install the core and the Picogrid ECN package, then validate the local example.
 
 ```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 . .venv/bin/activate
 pip install --require-hashes -r requirements/runtime.txt
 pip install --no-deps -e . -e vendors/picogrid-ecn
