@@ -64,10 +64,18 @@ needs no vendor SDK, certificates or running fabric.
 
 ### Connect to a fabric
 
-Choose the [Picogrid ECN](docs/adapters/picogrid-ecn.md) or
-[Lattice](docs/adapters/lattice.md) setup for your destination. For Lattice,
-substitute `vendors/lattice` in the install command above. Follow the adapter
-guide for any SDK or access requirements.
+For [Picogrid ECN](docs/adapters/picogrid-ecn.md), the `--no-deps` command
+above installs the adapter without its SDK. Before checking a Picogrid
+configuration, install the SDK in the same virtual environment from the
+repository root.
+
+```bash
+pip install --require-hashes -r vendors/picogrid-ecn/requirements.txt
+```
+
+For [Lattice](docs/adapters/lattice.md), substitute `vendors/lattice` in the
+editable install command and follow the Lattice guide for SDK and access
+requirements. Skip the Picogrid SDK step.
 
 Prepare your own gateway and Zenoh configuration files. The addresses in
 [examples/gateway.yml](examples/gateway.yml) are examples. Even `check` needs
